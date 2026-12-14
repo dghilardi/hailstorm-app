@@ -39,6 +39,7 @@ export function defaultConfig(): HailstormConfigType {
             name: 'Embedded',
             hostname: 'localhost',
             port: 54321,
-        }] : [{ name: 'Controller', baseUrl: '/api' }],
+        // The controller serves the bundle at <REST base path>/ui/, so its APIs are one level up from the page.
+        }] : [{ name: 'Controller', baseUrl: '..' }],
     };
 }

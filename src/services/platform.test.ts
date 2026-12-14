@@ -13,9 +13,9 @@ afterEach(() => {
     jest.clearAllMocks();
 });
 
-test('browser startup uses the controller on the page origin without native calls', async () => {
+test('browser startup uses the controller serving the page without native calls', async () => {
     expect(isDesktop()).toBe(false);
-    await expect(loadConfig()).resolves.toEqual({ backends: [{ name: 'Controller', baseUrl: '/api' }] });
+    await expect(loadConfig()).resolves.toEqual({ backends: [{ name: 'Controller', baseUrl: '..' }] });
     expect(readTextFile).not.toHaveBeenCalled();
 });
 
