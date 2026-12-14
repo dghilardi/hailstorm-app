@@ -74,7 +74,11 @@ const LoadResponse = t.union([
     t.type({ outcome: t.literal('ok') }),
 ]);
 const OperationResponse = t.type({ outcome: t.literal('ok') });
-const ShapeResponse = t.type({ x: t.array(t.number), y: t.record(t.string, t.array(t.number)) });
+const ShapeResponse = t.intersection([
+    t.type({ x: t.array(t.number), y: t.record(t.string, t.array(t.number)) }),
+    // Older backends omit invalid expressions without reporting why.
+    t.partial({ errors: t.record(t.string, t.string) }),
+]);
 const SimulationStatus = t.type({
     outcome: t.keyof({ idle: null, pending: null, ready: null, running: null, failed: null }),
     simulation_id: t.union([t.string, t.null]),
