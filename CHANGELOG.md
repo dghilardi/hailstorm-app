@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] 2026-12-14
+
 ### Added
 - Show the parse error of invalid curve expressions in the chart view; the desktop embedded backend reports them and rejects resolutions outside 2–10000.
 - License the project under MIT.
