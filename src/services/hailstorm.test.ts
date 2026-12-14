@@ -53,6 +53,22 @@ test('rejects malformed success responses', async () => {
     await expect(startSimulation(backend)).rejects.toThrow('invalid JSON');
 });
 
+test('resolves the default browser backend relative to the page served by the controller', async () => {
+    reply({ outcome: 'ok' });
+    await startSimulation({ name: 'Controller', baseUrl: '..' });
+    const url = fetchMock.mock.calls[0][0];
+    expect(url).toBe('../hailstorm/simulation/start');
+    expect(new URL(url, 'https://host/api/ui/').pathname).toBe('/api/hailstorm/simulation/start');
+    expect(new URL(url, 'https://proxy/tools/hailstorm/api/ui/').pathname).toBe('/tools/hailstorm/api/hailstorm/simulation/start');
+});
+
+test('reports invalid shape expressions returned by the backend', async () => {
+    reply({ x: [0, 1], y: { Bot: [10, 10] }, errors: { Broken: 'unexpected token' } });
+    await expect(computeShape(backend, { Bot: '10', Broken: '10*' })).resolves.toEqual({
+        x: [0, 1], y: { Bot: [10, 10] }, errors: { Broken: 'unexpected token' },
+    });
+});
+
 test('computes planned shapes through the selected backend', async () => {
     reply({ x: [0, 1], y: { Bot: [10, 10] } });
     await expect(computeShape(backend, { Bot: '10' })).resolves.toEqual({ x: [0, 1], y: { Bot: [10, 10] } });

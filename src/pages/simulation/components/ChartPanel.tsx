@@ -1,4 +1,6 @@
 import { useEffect, useMemo } from 'react';
+import Alert from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEditorStore } from 'store/editor';
 import { GRUVBOX } from 'theme/gruvbox';
@@ -42,17 +44,23 @@ export function ChartPanel() {
 
     const modelNames = chartData.models.map(model => model.name);
 
-    return <ResponsiveContainer width="100%" height="99%">
-        <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-            {modelNames.map((name, idx) =>
-                <Line key={`chart-line-${idx}`} dot={false} isAnimationActive={false} type="monotone" dataKey={name} stroke={CHART_COLORS[idx]} />
-            )}
-            <CartesianGrid stroke={GRUVBOX.GRAY_7} strokeDasharray="5 5" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip contentStyle={{ backgroundColor: GRUVBOX.BG0_H }} />
-        </LineChart>
-    </ResponsiveContainer>;
+    return <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+        {Object.entries(chartData.errors).map(([model, error]) =>
+            <Alert key={`chart-error-${model}`} severity="warning" sx={{ mx: 2, mb: 1 }}>{model || 'Unnamed model'}: {error}</Alert>)}
+        <Box sx={{ flex: 1, minHeight: 0 }}>
+            <ResponsiveContainer width="100%" height="99%">
+                <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                    {modelNames.map((name, idx) =>
+                        <Line key={`chart-line-${idx}`} dot={false} isAnimationActive={false} type="monotone" dataKey={name} stroke={CHART_COLORS[idx]} />
+                    )}
+                    <CartesianGrid stroke={GRUVBOX.GRAY_7} strokeDasharray="5 5" />
+                    <XAxis dataKey="name" />
+                    <YAxis />
+                    <Tooltip contentStyle={{ backgroundColor: GRUVBOX.BG0_H }} />
+                </LineChart>
+            </ResponsiveContainer>
+        </Box>
+    </Box>;
 }
 
 function fmtTimestamp(sec_num: number) {

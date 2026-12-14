@@ -113,6 +113,12 @@ pub struct ErrorJson {
 
 pub struct ApiError(StatusCode, ErrorJson);
 
+impl ApiError {
+    pub fn bad_request(error_code: &'static str, error_message: String) -> Self {
+        Self(StatusCode::BAD_REQUEST, ErrorJson { error_code, error_message })
+    }
+}
+
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
         (self.0, Json(self.1)).into_response()

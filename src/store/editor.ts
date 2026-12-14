@@ -37,6 +37,7 @@ type EditorView = 'editor' | 'chart';
 interface ChartData {
   xs: number[],
   models: ModelChartData[],
+  errors: Record<string, string>,
 }
 
 interface ModelChartData {
@@ -129,6 +130,7 @@ export const useEditorStore = create<EditorState>()(
     chartData: {
       xs: [],
       models: [],
+      errors: {},
     },
     snackbar: {
       message: '',
@@ -176,7 +178,8 @@ export const useEditorStore = create<EditorState>()(
       set(state => ({
         ...state, chartData: {
           xs: parsed.x,
-          models: Object.entries(parsed.y).map(([k, v]) => ({ name: k, ys: v as number[] }))
+          models: Object.entries(parsed.y).map(([k, v]) => ({ name: k, ys: v as number[] })),
+          errors: parsed.errors || {},
         }
       }));
     },

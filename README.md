@@ -7,9 +7,11 @@ Project and launch hailstorm simulations
 
 ## Web frontend
 
-The same React interface runs in a browser or in Tauri. In the browser it uses
-`/api/hailstorm/` APIs on the page's origin, matching the controller's default
-REST base path. Tauri continues to read
+The same React interface runs in a browser or in Tauri. In the browser it expects
+to be served by the controller at `<REST base path>/ui/` and calls the APIs one
+level above the page (`../hailstorm/`): with the default `/api` base path the UI is
+at `/api/ui/` and the APIs at `/api/hailstorm/`. Relative URLs keep working behind a
+reverse proxy that adds a path prefix, such as `/tools/hailstorm/api/ui/`. Tauri continues to read
 `hailstorm-app/config.yml` from the user configuration directory and defaults to
 the embedded backend at `http://localhost:54321`. Existing `hostname` and `port`
 entries remain supported; a backend may also specify `baseUrl`, including an HTTPS
@@ -20,7 +22,7 @@ Browser project actions are New, Import and Export, using the existing `.hsp` YA
 format. Import/export transfers files; it does not persist projects on the server.
 The desktop retains its native file menu and command-line project argument.
 
-For controllers exposing `/api/hailstorm/simulation/status`, the UI shows agent states
+For controllers exposing `hailstorm/simulation/status`, the UI shows agent states
 and errors. Start requires a successful load of the current editor contents and
 confirmation that all agents are ready for the returned simulation identifier.
 Editing the script or curves requires loading the project again. Stop requests
@@ -28,6 +30,15 @@ a shutdown; the UI waits for agents to leave running/stopping states before allo
 another load. The desktop embedded backend exposes the same status and stop APIs. Older
 embedded backends returning `{ "outcome": "ok" }` and lacking status retain
 Load/Start and reload behavior; live status and Stop are unavailable.
+
+The chart view shows the parse error of each invalid curve expression when the
+backend reports it; older backends silently omit those curves.
+
+The desktop embedded backend listens on `127.0.0.1:54321` and only accepts requests
+without an `Origin` or from the app webview (`tauri://localhost`, `http://tauri.localhost`,
+`https://tauri.localhost`, plus `http://localhost:3000` in debug builds), so other
+pages open in a browser cannot drive it. Remote controllers must allow the same
+webview origins in their CORS configuration; the hailstorm service does by default.
 
 ### Build and package
 
@@ -42,8 +53,8 @@ yarn package:web
 The command builds with relative asset URLs and creates:
 
 ```text
-artifacts/hailstorm-web-0.2.2.tar.gz
-artifacts/hailstorm-web-0.2.2.tar.gz.sha256
+artifacts/hailstorm-web-<version>.tar.gz
+artifacts/hailstorm-web-<version>.tar.gz.sha256
 ```
 
 The archive contains the contents of `build/`, including Monaco and its workers,
@@ -53,27 +64,28 @@ server is required at runtime. `yarn build` remains the
 desktop build command; `yarn start` prepares local Monaco assets for development.
 
 CI tests frontend behavior, packages the web build and uploads it as a workflow
-artifact. Release tags use the existing numeric format, for example `0.3.0`, and
+artifact. Release tags use the existing numeric format, for example `0.3.1`, and
 must match `package.json`. The release workflow attaches the archive and checksum
-to the existing `app-v0.3.0` draft release alongside desktop installers. It leaves
-the release in draft for review.
+to the `app-v<version>` draft release alongside desktop installers. It leaves
+the release in draft for review; publish it so that images can download the
+bundle without credentials.
 
 ### Include in a controller image
 
-Download the archive and checksum from the same reviewed release during the image
-build, pinning a specific version. Verify and extract them:
+The hailstorm controller service serves the extracted bundle at `<REST base path>/ui/`
+and its container images include a pinned release. To serve it elsewhere, download
+the archive and checksum from the same published release, pinning a specific
+version, then verify and extract them:
 
 ```sh
-sha256sum -c hailstorm-web-0.2.2.tar.gz.sha256
+sha256sum -c hailstorm-web-<version>.tar.gz.sha256
 mkdir -p /app/web
-tar -xzf hailstorm-web-0.2.2.tar.gz -C /app/web
+tar -xzf hailstorm-web-<version>.tar.gz -C /app/web
 ```
 
-Serve `/app/web` under `/ui/` (redirect `/ui` to `/ui/`) or at `/`. Keep
-`/api/hailstorm/` routed to the controller API, including status and stop. API errors
-must return their HTTP status rather than the frontend's `index.html`. With Actix,
-the static service can use `actix_files::Files::new("/ui", "/app/web")` and
-`.index_file("index.html")`; register API services before a root static service.
+Serve `/app/web` at `<API base>/ui/` (redirect `<API base>/ui` to `<API base>/ui/`),
+where `<API base>` is the path that contains `hailstorm/`. API errors must return
+their HTTP status rather than the frontend's `index.html`.
 This repository produces the frontend artifact; the microservice's static-file
 route and image integration belong in its own repository.
 
@@ -82,6 +94,9 @@ targets. Browser API calls use the same origin even when the UI is under `/ui/`.
 The UI controls the controller's shared active simulation; separate controller
 deployments are needed for independent simultaneous runs.
 
-The desktop agent uses Hailstorm 0.3 and Rune 0.14 at the tested revision pinned
-in `src-tauri/Cargo.toml`, fetched over public HTTPS. Rust 1.88 or newer is
-required by the updated dependencies. The desktop runtime remains on Tauri 1.
+The desktop app runs on Tauri 2 and embeds the Hailstorm 0.5 controller and agent
+with Rune 0.14, as pinned in `src-tauri/Cargo.toml`. Rust 1.88 or newer is required.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

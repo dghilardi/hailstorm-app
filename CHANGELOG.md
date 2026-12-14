@@ -6,6 +6,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Show the parse error of invalid curve expressions in the chart view; the desktop embedded backend reports them and rejects resolutions outside 2–10000.
+- License the project under MIT.
+
+### Changed
+- Resolve the browser controller APIs relative to the page (`../hailstorm/`), so the bundle served at `<REST base path>/ui/` also works behind reverse proxies that add a path prefix.
+- Accept desktop embedded backend requests only from the app webview origins instead of any website.
+- Drop the unused `tauricon` and `web-vitals` packages, move test and type packages to development dependencies and update `yaml`, `lodash` and `@babel/runtime` to fixed releases.
+
 ## [0.3.0] 2026-10-11
 
 ### Added
