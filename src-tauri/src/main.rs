@@ -9,6 +9,9 @@ use std::path::PathBuf;
 
 use actix::Addr;
 use axum::{Extension, Router};
+use axum::http::{header, HeaderValue, Method, Request, StatusCode};
+use axum::middleware::{self, Next};
+use axum::response::Response;
 use axum::routing::{get, post};
 use hailstorm::agent::builder::{AgentBuilder, SimulationParams};
 use hailstorm::controller::embedded::{EmbeddedUpstream, StartEmbeddedController};
@@ -20,7 +23,7 @@ use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::{App, AppHandle, Emitter, Wry};
 use tauri_plugin_cli::{CliExt, Matches};
 use tauri_plugin_fs::FsExt;
-use tower_http::cors::CorsLayer;
+use tower_http::cors::{AllowOrigin, CorsLayer};
 
 mod rest;
 
@@ -99,7 +102,10 @@ fn spawn_http_server(client: Addr<EmbeddedUpstream>) -> impl std::future::Future
         log::info!("Starting axum server");
         let controller = client.send(StartEmbeddedController).await
             .expect("Error starting the embedded controller");
-        let cors = CorsLayer::permissive();
+        let cors = CorsLayer::new()
+            .allow_origin(AllowOrigin::list(allowed_origins()))
+            .allow_methods([Method::GET, Method::POST])
+            .allow_headers([header::CONTENT_TYPE]);
 
         // Same routes, responses and errors as the hailstorm service controller.
         let app = Router::new()
@@ -109,6 +115,7 @@ fn spawn_http_server(client: Addr<EmbeddedUpstream>) -> impl std::future::Future
             .route("/hailstorm/simulation/stop", post(rest::simulation::stop_simulation))
             .route("/hailstorm/simulation/status", get(rest::simulation::simulation_status))
             .layer(Extension(controller))
+            .layer(middleware::from_fn(reject_foreign_origins))
             .layer(cors);
 
         let addr = SocketAddr::from(([127, 0, 0, 1], 54321));
@@ -118,6 +125,28 @@ fn spawn_http_server(client: Addr<EmbeddedUpstream>) -> impl std::future::Future
             .await
             .unwrap();
     })
+}
+
+/// Origins of the app webview (Linux/macOS, Windows) and, in debug builds, of `tauri dev`.
+fn allowed_origins() -> Vec<HeaderValue> {
+    let mut origins = vec!["tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"];
+    if cfg!(debug_assertions) {
+        origins.push("http://localhost:3000");
+    }
+    origins.into_iter().map(HeaderValue::from_static).collect()
+}
+
+fn is_allowed_origin(origin: Option<&HeaderValue>) -> bool {
+    origin.map_or(true, |origin| allowed_origins().contains(origin))
+}
+
+/// CORS headers alone do not stop simple cross-site requests, such as a bodiless POST to stop,
+/// sent to the local backend by other pages open in a browser.
+async fn reject_foreign_origins<B>(req: Request<B>, next: Next<B>) -> Result<Response, StatusCode> {
+    if !is_allowed_origin(req.headers().get(header::ORIGIN)) {
+        return Err(StatusCode::FORBIDDEN);
+    }
+    Ok(next.run(req).await)
 }
 
 fn build_window_menu(handle: &AppHandle) -> tauri::Result<Menu<Wry>> {
@@ -141,4 +170,18 @@ fn build_window_menu(handle: &AppHandle) -> tauri::Result<Menu<Wry>> {
     MenuBuilder::new(handle)
         .item(&file_menu)
         .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_the_app_webview_may_call_the_embedded_backend() {
+        assert!(is_allowed_origin(None));
+        assert!(is_allowed_origin(Some(&HeaderValue::from_static("tauri://localhost"))));
+        assert!(is_allowed_origin(Some(&HeaderValue::from_static("http://tauri.localhost"))));
+        assert!(!is_allowed_origin(Some(&HeaderValue::from_static("https://example.com"))));
+        assert!(!is_allowed_origin(Some(&HeaderValue::from_static("null"))));
+    }
 }
