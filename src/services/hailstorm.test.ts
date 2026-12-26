@@ -34,6 +34,8 @@ test('accepts old desktop config and explicit HTTPS backend URLs', () => {
     expect(HailstormBackend.is({ name: 'Remote', hostname: 'host', port: 443 })).toBe(true);
     expect(backendUrl({ name: 'Remote', hostname: 'host', port: 443, protocol: 'https' })).toBe('https://host:443');
     expect(backendUrl({ name: 'Remote', baseUrl: 'https://host/proxy/' })).toBe('https://host/proxy');
+    (window as any).hailstormEnginePort = 18516;
+    expect(backendUrl({ name: 'Embedded', baseUrl: 'self' })).toBe('http://localhost:18516');
 });
 
 test('rejects HTTP errors even when the body resembles a successful operation', async () => {

@@ -1,10 +1,11 @@
 [package]
 name = "app"
 version = "0.4.0"
-description = "A Tauri App"
-authors = ["you"]
+description = "Desktop app for Hailstorm load tests: write, start and stop them from one window"
+authors = ["Davide Ghilardi <dghila@d71.dev>"]
 license = "MIT"
-repository = ""
+homepage = "https://hailstorm-rs.github.io"
+repository = "https://github.com/dghilardi/hailstorm-app"
 default-run = "app"
 edition = "2021"
 rust-version = "1.88"

@@ -405,6 +405,8 @@ export default function RuneEditor() {
 			options={opts}
 			theme="gruvbox-dark"
 			value={script}
+			// The script can change while the editor is being created, and the component ignores it.
+			onMount={(created) => created.setValue(useEditorStore.getState().script)}
 			onChange={(updatedScript) => updateScript(updatedScript || '')}
 		/>
 	);

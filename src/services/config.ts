@@ -27,19 +27,24 @@ export async function loadConfig(): Promise<HailstormConfigType> {
         configStr = defaultConfigStr;
     }
     try {
-        return pipe(HailstormConfig.decode(YAML.parse(configStr)), fold(e => defaultConfig(), ok => ok.backends.length ? ok : defaultConfig()));
+        return pipe(HailstormConfig.decode(YAML.parse(configStr)), fold(e => defaultConfig(), ok => ok.backends.length ? updateEmbedded(ok) : defaultConfig()));
     } catch {
         return defaultConfig();
     }
 }
 
+/** Up to 0.4.0 the settings had the address of the embedded engine, which is now on the first free port. */
+function updateEmbedded({ backends }: HailstormConfigType): HailstormConfigType {
+    return {
+        backends: backends.map(backend => 'port' in backend && backend.name.toLowerCase() === 'embedded' && backend.hostname === 'localhost' && backend.port === 54321
+            ? { name: backend.name, baseUrl: 'self' }
+            : backend),
+    };
+}
+
 export function defaultConfig(): HailstormConfigType {
     return {
-        backends: isDesktop() ? [{
-            name: 'Embedded',
-            hostname: 'localhost',
-            port: 54321,
         // The controller serves the bundle at <REST base path>/ui/, so its APIs are one level up from the page.
-        }] : [{ name: 'Controller', baseUrl: '..' }],
+        backends: isDesktop() ? [{ name: 'Embedded', baseUrl: 'self' }] : [{ name: 'Controller', baseUrl: '..' }],
     };
 }

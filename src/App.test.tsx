@@ -1,10 +1,11 @@
-import { render, screen, waitFor, fireEvent } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import App from './App';
 import { useEditorStore } from 'store/editor';
 import { listen } from '@tauri-apps/api/event';
+import { invoke } from '@tauri-apps/api/core';
+import { ask } from '@tauri-apps/plugin-dialog';
 import { readTextFile } from '@tauri-apps/plugin-fs';
-import { getMatches } from '@tauri-apps/plugin-cli';
 
 jest.mock('@tauri-apps/api/event', () => ({ listen: jest.fn() }));
 jest.mock('./pages/simulation/components/Editor', () => () => <div>Rune editor</div>);
@@ -48,19 +49,39 @@ test('desktop startup retains native menus, configuration and listener cleanup',
     const unlisten = jest.fn();
     (listen as jest.Mock).mockResolvedValue(unlisten);
     (readTextFile as jest.Mock).mockResolvedValue('backends:\n  - name: Embedded\n    hostname: localhost\n    port: 54321');
-    (getMatches as jest.Mock).mockResolvedValue({ args: { project: { value: null } } });
+    (invoke as jest.Mock).mockResolvedValue(null);
     const { unmount } = render(<App />);
     await waitFor(() => expect(listen).toHaveBeenCalledWith('menu_event', expect.any(Function)));
     expect(screen.queryByRole('button', { name: 'Import' })).not.toBeInTheDocument();
     await waitFor(() => expect(useEditorStore.getState().backends[0].name).toBe('Embedded'));
+    expect(useEditorStore.getState().filePath).toBeNull();
     unmount();
-    await waitFor(() => expect(unlisten).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(unlisten).toHaveBeenCalledTimes(2));
+});
+
+test('a project opened from the system replaces the editor, asking to save only while the app is in use', async () => {
+    (window as any).isTauri = true;
+    const handlers: Record<string, (event: { payload: string }) => void> = {};
+    (listen as jest.Mock).mockImplementation(async (name, handler) => { handlers[name] = handler; return jest.fn(); });
+    (readTextFile as jest.Mock).mockImplementation(async (path: string) => path.endsWith('.hsp') ? `script: ${path}\nbehaviour: []` : 'backends: []');
+    (invoke as jest.Mock).mockResolvedValue('/first.hsp');
+    (ask as jest.Mock).mockResolvedValue(false);
+    render(<App />);
+    await waitFor(() => {
+        expect(useEditorStore.getState().filePath).toBe('/first.hsp');
+        expect(screen.getByRole('button', { name: 'Load' })).toBeEnabled();
+    });
+    expect(invoke).toHaveBeenCalledWith('project_to_open');
+    expect(ask).not.toHaveBeenCalled();
+    await act(async () => handlers['open_project']({ payload: '/second.hsp' }));
+    expect(useEditorStore.getState().script).toBe('/second.hsp');
+    expect(ask).toHaveBeenCalledTimes(1);
 });
 
 test('desktop command-line project errors are shown instead of becoming unhandled rejections', async () => {
     (window as any).isTauri = true;
     (listen as jest.Mock).mockResolvedValue(jest.fn());
-    (getMatches as jest.Mock).mockResolvedValue({ args: { project: { value: '/missing.hsp' } } });
+    (invoke as jest.Mock).mockResolvedValue('/missing.hsp');
     (readTextFile as jest.Mock).mockImplementation((path: string) => path === '/missing.hsp'
         ? Promise.reject(new Error('Project file is missing'))
         : Promise.resolve('backends:\n  - name: Embedded\n    hostname: localhost\n    port: 54321'));

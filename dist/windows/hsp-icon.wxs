@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tauri registers .hsp files without an icon. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Fragment>
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="HspIcon" Guid="*">
+        <RegistryValue Root="HKLM" Key="Software\Classes\hailstorm-app.hsp\DefaultIcon" Type="string" Value="&quot;[INSTALLDIR]hsp.ico&quot;,0" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

@@ -12,6 +12,13 @@
     "copyright": "",
     "targets": "all",
     "externalBin": [],
+    "fileAssociations": [
+      {
+        "ext": ["hsp"],
+        "name": "hailstorm-app.hsp",
+        "description": "Hailstorm project"
+      }
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -24,21 +31,34 @@
       "digestAlgorithm": "sha256",
       "timestampUrl": ""
     },
-    "longDescription": "",
+    "longDescription": "Scripts describe what each bot does and formulas shape the load. Tests are saved as .hsp files.",
     "macOS": {
       "entitlements": null,
       "exceptionDomain": "",
+      "files": {
+        "Resources/hsp.icns": "icons/hsp/icon.icns"
+      },
       "frameworks": [],
+      "infoPlist": "../dist/macos/Info.plist",
       "providerShortName": null,
       "signingIdentity": null
     },
     "resources": [],
-    "shortDescription": "",
     "linux": {
       "deb": {
         "depends": [],
         "files": {
           "/usr/share/applications/hailstorm-app.desktop": "../dist/linux/xdg/desktop/hailstorm-app.desktop",
+          "/usr/share/mime/packages/hailstorm-app.xml": "../dist/linux/xdg/mime/hailstorm-app.xml",
+          "/usr/share/icons/hicolor/16x16/apps/hailstorm-hsp.png": "icons/hsp/16x16.png",
+          "/usr/share/icons/hicolor/32x32/apps/hailstorm-hsp.png": "icons/hsp/32x32.png",
+          "/usr/share/icons/hicolor/128x128/apps/hailstorm-hsp.png": "icons/hsp/128x128.png",
+          "/usr/share/icons/hicolor/256x256/apps/hailstorm-hsp.png": "icons/hsp/128x128@2x.png"
+        }
+      },
+      "rpm": {
+        "desktopTemplate": "../dist/linux/xdg/desktop/hailstorm-app.desktop",
+        "files": {
           "/usr/share/mime/packages/hailstorm-app.xml": "../dist/linux/xdg/mime/hailstorm-app.xml",
           "/usr/share/icons/hicolor/16x16/apps/hailstorm-hsp.png": "icons/hsp/16x16.png",
           "/usr/share/icons/hicolor/32x32/apps/hailstorm-hsp.png": "icons/hsp/32x32.png",
@@ -56,6 +76,12 @@
     "cli": {
       "description": "Hailstorm app lets you define your simulations",
       "args": [
+        {
+          "name": "file",
+          "index": 1,
+          "description": "Project to open",
+          "takesValue": true
+        },
         {
           "name": "project",
           "short": "p",

@@ -66,7 +66,7 @@ export interface EditorState {
   openSnackbar: (message: string, severity: AlertColor) => void,
   closeSnackbar: () => void,
   handleMenuEvent: (event_id: string) => void,
-  loadSimulationFile: (path: string) => Promise<void>,
+  loadSimulationFile: (path: string, askSaveCurrent?: boolean) => Promise<void>,
   updateEditorView: (view: EditorView) => void,
   updateSelectedBackend: (idx: number) => void,
   updateScript: (script: string) => void,
@@ -149,7 +149,7 @@ export const useEditorStore = create<EditorState>()(
       try { await handleMenuEvent(get, set, eventId); }
       catch (error) { get().openSnackbar(error instanceof Error ? error.message : String(error), 'error'); }
     },
-    loadSimulationFile: async (path) => await loadSimulationFile(path, false, get, set),
+    loadSimulationFile: async (path, askSaveCurrent = false) => await loadSimulationFile(path, askSaveCurrent, get, set),
     updateEditorView: (view) => set(state => ({ ...state, editorView: view })),
     updateSelectedBackend: (idx: number) => set(state => ({ ...state, selectedBackend: idx, ...resetBackend(state) })),
     updateScript: (updatedScript) => set((state) => ({ ...state, script: updatedScript })),
