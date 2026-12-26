@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Use the colors and the fonts of the website, also for the scripts. Line numbers and the load curve are easier to read, and color-blind people can tell the curves apart.
 
 ### Fixed
+- Keep the color of each curve. With more than one bot they were mixed again at every change of a formula.
 - Count the running agents during a test, instead of saying `1 agents · 0 ready`.
 - Color the scripts as Rune in the editor. They were colored as Rust: template strings looked like mistakes, and `is`, `not` and `select` like plain names.
 
