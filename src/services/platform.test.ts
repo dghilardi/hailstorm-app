@@ -2,6 +2,7 @@ import { defaultConfig, loadConfig } from './config';
 import { isDesktop, saveProject } from './platform';
 import { readTextFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { save } from '@tauri-apps/plugin-dialog';
+import { stringify } from 'yaml';
 
 jest.mock('@tauri-apps/plugin-fs', () => ({
     BaseDirectory: { Config: 11 }, readTextFile: jest.fn(), writeTextFile: jest.fn(), mkdir: jest.fn(),
@@ -33,6 +34,16 @@ test('desktop invalid or empty configuration falls back to embedded', async () =
     await expect(loadConfig()).resolves.toEqual(defaultConfig());
     (readTextFile as jest.Mock).mockResolvedValue('backends: [');
     await expect(loadConfig()).resolves.toEqual(defaultConfig());
+});
+
+test('the embedded engine is "self", also in older settings, and other backends keep their address', async () => {
+    (window as any).isTauri = true;
+    const byHand = { name: 'started by hand', hostname: 'localhost', port: 54321 };
+    (readTextFile as jest.Mock).mockResolvedValue(stringify({ backends: [{ name: 'embedded', hostname: 'localhost', port: 54321 }, byHand] }));
+    await expect(loadConfig()).resolves.toEqual({ backends: [{ name: 'embedded', baseUrl: 'self' }, byHand] });
+    (readTextFile as jest.Mock).mockRejectedValue(new Error('no file yet'));
+    await expect(loadConfig()).resolves.toEqual({ backends: [{ name: 'Embedded', baseUrl: 'self' }] });
+    expect((writeTextFile as jest.Mock).mock.calls[0][1]).toContain('baseUrl: self');
 });
 
 test('canceling the desktop save dialog does not write a file', async () => {

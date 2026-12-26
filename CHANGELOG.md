@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Open a project by its path alone: `hailstorm-app test.hsp`.
 
 ### Changed
+- Run an engine in each app, so that two windows can run two tests at the same time. A second one used to share the engine of the first, and stopped working when that was closed. The port is now the first free one from 18515 instead of 54321, and the settings call this engine `baseUrl: self`.
 - Name the Linux file type `application/hailstorm-hsp`. It was missing a letter.
 
 ### Fixed

@@ -19,9 +19,10 @@ export interface ActionOutcomeType {
 }
 
 export function backendUrl(backend: HailstormBackendType): string {
-    return 'baseUrl' in backend
-        ? backend.baseUrl.replace(/\/+$/, '')
-        : `${backend.protocol || 'http'}://${backend.hostname}:${backend.port}`;
+    if (!('baseUrl' in backend)) return `${backend.protocol || 'http'}://${backend.hostname}:${backend.port}`;
+    // The engine inside this app, which says on which port it is.
+    if (backend.baseUrl === 'self') return `http://localhost:${(window as any).hailstormEnginePort}`;
+    return backend.baseUrl.replace(/\/+$/, '');
 }
 
 export class ApiError extends Error {

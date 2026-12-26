@@ -15,7 +15,7 @@ level above the page (`../hailstorm/`): with the default `/api` base path the UI
 at `/api/ui/` and the APIs at `/api/hailstorm/`. Relative URLs keep working behind a
 reverse proxy that adds a path prefix, such as `/tools/hailstorm/api/ui/`. Tauri continues to read
 `hailstorm-app/config.yml` from the user configuration directory and defaults to
-the embedded backend at `http://localhost:54321`. Existing `hostname` and `port`
+`baseUrl: self`, the backend embedded in the app. Existing `hostname` and `port`
 entries remain supported; a backend may also specify `baseUrl`, including an HTTPS
 URL and an optional proxy prefix. For a hailstorm service controller include its
 REST base path, for example `baseUrl: http://controller:8200/api`.
@@ -36,7 +36,8 @@ Load/Start and reload behavior; live status and Stop are unavailable.
 The chart view shows the parse error of each invalid curve expression when the
 backend reports it; older backends silently omit those curves.
 
-The desktop embedded backend listens on `127.0.0.1:54321` and only accepts requests
+The desktop embedded backend listens on `127.0.0.1`, on the first free port from 18515
+(the letters HS in ASCII), so that every open app has its own. It only accepts requests
 without an `Origin` or from the app webview (`tauri://localhost`, `http://tauri.localhost`,
 `https://tauri.localhost`, plus `http://localhost:3000` in debug builds), so other
 pages open in a browser cannot drive it. Remote controllers must allow the same

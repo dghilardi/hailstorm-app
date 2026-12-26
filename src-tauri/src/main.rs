@@ -4,7 +4,7 @@ windows_subsystem = "windows"
 )]
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
+use std::net::{Ipv4Addr, TcpListener};
 use std::path::PathBuf;
 use std::sync::Mutex;
 
@@ -30,6 +30,9 @@ mod rest;
 
 pub(crate) const LOCAL_AGENT_ID: u32 = 1998186;
 
+/// First port the engine tries: 18515, the letters HS in ASCII.
+const FIRST_ENGINE_PORT: u16 = u16::from_be_bytes(*b"HS");
+
 /// Project the system asked to open, for a page that was not ready to receive the event.
 #[derive(Default)]
 struct ProjectToOpen(Mutex<Option<PathBuf>>);
@@ -49,7 +52,8 @@ fn main() {
     let client = handler.runtime.clients_ref().first()
         .expect("At least one client was expected")
         .clone();
-
+    let listener = bind_engine();
+    let port = listener.local_addr().expect("Error reading the port of the engine").port();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
@@ -57,6 +61,7 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .manage(ProjectToOpen::default())
         .invoke_handler(tauri::generate_handler![project_to_open])
+        .append_invoke_initialization_script(format!("window.hailstormEnginePort = {port};"))
         .menu(build_window_menu)
         .on_menu_event(|app, event| {
             if let Err(err) = app.emit("menu_event", event.id().as_ref()) {
@@ -67,7 +72,7 @@ fn main() {
             handle_args(&app);
 
             log::debug!("Initializing axum server");
-            tauri::async_runtime::spawn(spawn_http_server(client));
+            tauri::async_runtime::spawn(spawn_http_server(client, listener));
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -132,7 +137,14 @@ fn project_to_open(project: State<ProjectToOpen>) -> Option<PathBuf> {
     project.0.lock().unwrap().clone()
 }
 
-fn spawn_http_server(client: Addr<EmbeddedUpstream>) -> impl std::future::Future<Output=()> + Send + 'static {
+/// Every app has an engine of its own, on the first free port.
+fn bind_engine() -> TcpListener {
+    (FIRST_ENGINE_PORT..=u16::MAX)
+        .find_map(|port| TcpListener::bind((Ipv4Addr::LOCALHOST, port)).ok())
+        .expect("No free local port for the engine")
+}
+
+fn spawn_http_server(client: Addr<EmbeddedUpstream>, listener: TcpListener) -> impl std::future::Future<Output=()> + Send + 'static {
     Box::pin(async move {
         log::info!("Starting axum server");
         let controller = client.send(StartEmbeddedController).await
@@ -153,9 +165,8 @@ fn spawn_http_server(client: Addr<EmbeddedUpstream>) -> impl std::future::Future
             .layer(middleware::from_fn(reject_foreign_origins))
             .layer(cors);
 
-        let addr = SocketAddr::from(([127, 0, 0, 1], 54321));
-
-        axum::Server::bind(&addr)
+        axum::Server::from_tcp(listener)
+            .expect("Error starting the local server")
             .serve(app.into_make_service())
             .await
             .unwrap();
@@ -213,6 +224,12 @@ mod tests {
     use actix::Actor;
     use hailstorm::agent::metrics::manager::actor::MetricsManagerActor;
     use hailstorm::simulation::bot::registry::BotRegistry;
+
+    #[test]
+    fn a_second_app_gets_an_engine_of_its_own() {
+        let (first, second) = (bind_engine(), bind_engine());
+        assert_ne!(first.local_addr().unwrap(), second.local_addr().unwrap());
+    }
 
     #[actix::test]
     async fn scripts_can_call_http_services_and_read_json() {
