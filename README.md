@@ -100,7 +100,7 @@ The UI controls the controller's shared active simulation; separate controller
 deployments are needed for independent simultaneous runs.
 
 The desktop app runs on Tauri 2. The `hailstorm` program is built together with it, from
-the version of the library in `src-tauri/Cargo.toml`. Rust 1.88 or newer is required.
+the version of the library in `src-tauri/Cargo.toml`. Rust 1.90 or newer is required.
 
 ## License
 
