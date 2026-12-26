@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update the engine to the latest Hailstorm. It was still at 0.5.
 - Use the colors and the fonts of the website, also for the scripts. Line numbers and the load curve are easier to read, and color-blind people can tell the curves apart.
 
+### Removed
+- Drop the script that built the Debian package in Docker. It did not work since October, and every release already has that package.
+
 ### Fixed
 - Ask for Rust 1.90 to build the app. It said 1.88, which Tauri does not accept any more.
 - Keep the color of each curve. With more than one bot they were mixed again at every change of a formula.
