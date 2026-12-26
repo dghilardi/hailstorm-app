@@ -29,9 +29,10 @@
       <string>Hailstorm project</string>
       <key>UTTypeIconFile</key>
       <string>hsp.icns</string>
+      <!-- Not public.text: Finder would show a preview of the text instead of the icon. -->
       <key>UTTypeConformsTo</key>
       <array>
-        <string>public.plain-text</string>
+        <string>public.data</string>
       </array>
       <key>UTTypeTagSpecification</key>
       <dict>
