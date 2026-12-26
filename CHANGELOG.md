@@ -6,7 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Open a project by its path alone: `hailstorm-app test.hsp`.
+
 ### Fixed
+- Start from the Linux applications menu without an error message.
 - Show one editor, with the right script, when a project opens while the app is starting.
 
 ## [0.4.0] 2026-12-26
