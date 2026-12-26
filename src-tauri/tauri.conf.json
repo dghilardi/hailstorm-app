@@ -70,7 +70,7 @@
   },
   "productName": "hailstorm-app",
   "mainBinaryName": "hailstorm-app",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "identifier": "dev.d71.hailstorm",
   "plugins": {
     "cli": {
