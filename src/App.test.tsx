@@ -14,6 +14,7 @@ const initial = useEditorStore.getState();
 
 beforeEach(() => {
     useEditorStore.setState(initial, true);
+    (window as any).hailstormEnginePort = 18515;
     global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify({ outcome: 'idle', simulation_id: null, start_ts_ms: null, agents: [] }) });
 });
 
@@ -67,6 +68,16 @@ test('desktop startup retains native menus, configuration and listener cleanup',
     expect(useEditorStore.getState().filePath).toBeNull();
     unmount();
     await waitFor(() => expect(unlisten).toHaveBeenCalledTimes(2));
+});
+
+test('the page explains that the engine of the app did not start', async () => {
+    (window as any).isTauri = true;
+    (window as any).hailstormEnginePort = null;
+    (listen as jest.Mock).mockResolvedValue(jest.fn());
+    (readTextFile as jest.Mock).mockResolvedValue('backends:\n  - name: Embedded\n    baseUrl: self');
+    (invoke as jest.Mock).mockResolvedValue(null);
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('hailstorm program that comes with this app did not start'));
 });
 
 test('a project opened from the system replaces the editor, asking to save only while the app is in use', async () => {

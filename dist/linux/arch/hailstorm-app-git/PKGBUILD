@@ -56,4 +56,5 @@ package() {
     install -Dm 0644 "src-tauri/icons/hsp/128x128.png" "${pkgdir}/usr/share/icons/hicolor/128x128/apps/hailstorm-hsp.png"
     install -Dm 0644 "src-tauri/icons/hsp/128x128@2x.png" "${pkgdir}/usr/share/icons/hicolor/256x256/apps/hailstorm-hsp.png"
 	install -Dm 0777 "src-tauri/target/release/${_bin}" "${pkgdir}/usr/bin/${_bin}"
+	install -Dm 0755 "src-tauri/target/release/hailstorm" "${pkgdir}/usr/bin/hailstorm"
 }
