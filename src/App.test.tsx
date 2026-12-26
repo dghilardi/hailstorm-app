@@ -39,9 +39,19 @@ test('agent compilation failures remain visible and keep Start disabled', async 
     render(<App />);
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Failed'));
     expect(screen.getByRole('alert')).toHaveTextContent('Agent 7: Missing mqtt module');
-    fireEvent.click(screen.getByText('1 agents · 0 ready'));
+    fireEvent.click(screen.getByText('1 agent · 0 ready'));
     expect(screen.getAllByText(/Missing mqtt module/)).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Start' })).toBeDisabled();
+});
+
+test('during a run the summary counts the agents that are running', async () => {
+    const agent = { simulation_id: 'run-1', error: null, last_update_ms: 1000 };
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify({
+        outcome: 'running', simulation_id: 'run-1', start_ts_ms: 1000,
+        agents: [{ ...agent, agent_id: 1, state: 'running' }, { ...agent, agent_id: 2, state: 'waiting' }],
+    }) });
+    render(<App />);
+    expect(await screen.findByText('2 agents · 1 running')).toBeInTheDocument();
 });
 
 test('desktop startup retains native menus, configuration and listener cleanup', async () => {

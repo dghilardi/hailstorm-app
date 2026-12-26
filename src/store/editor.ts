@@ -173,12 +173,14 @@ export const useEditorStore = create<EditorState>()(
     fetchChartData: async () => {
       const expr = get().expressions;
       const backend = get().backends[get().selectedBackend];
-      const parsed = await api.computeShape(backend, expr.reduce((acc, entry) => ({ ...acc, [entry.model]: entry.expression }), {}));
+      const models = expr.reduce<Record<string, string>>((acc, entry) => ({ ...acc, [entry.model]: entry.expression }), {});
+      const parsed = await api.computeShape(backend, models);
       if (backend !== get().backends[get().selectedBackend] || expr !== get().expressions) return;
       set(state => ({
         ...state, chartData: {
           xs: parsed.x,
-          models: Object.entries(parsed.y).map(([k, v]) => ({ name: k, ys: v as number[] })),
+          // The backend answers in any order and leaves out the wrong formulas, but the place of a curve gives its color.
+          models: Object.keys(models).map(name => ({ name, ys: parsed.y[name] || [] })),
           errors: parsed.errors || {},
         }
       }));

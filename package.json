@@ -6,7 +6,8 @@
   "dependencies": {
     "@emotion/react": "^11.9.3",
     "@emotion/styled": "^11.9.3",
-    "@fontsource/roboto": "^4.5.7",
+    "@fontsource-variable/red-hat-mono": "^6.0.0",
+    "@fontsource-variable/red-hat-text": "^6.0.0",
     "@monaco-editor/react": "^4.4.6",
     "@mui/icons-material": "^5.8.4",
     "@mui/material": "^5.9.2",
@@ -36,6 +37,11 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ]
+  },
+  "jest": {
+    "transformIgnorePatterns": [
+      "[/\\\\]node_modules[/\\\\](?!monaco-editor[/\\\\])"
     ]
   },
   "browserslist": {

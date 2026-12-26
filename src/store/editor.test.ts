@@ -127,3 +127,10 @@ test('late replies from a previous backend do not enable controls on a new backe
     expect(useEditorStore.getState().simulationStatus).toBeNull();
     expect(canStartSimulation(useEditorStore.getState())).toBe(false);
 });
+
+test('a curve keeps its place, and so its color, whatever order the backend answers in', async () => {
+    useEditorStore.setState({ expressions: [{ model: 'Shopper', expression: '1' }, { model: 'Visitor', expression: '2 *' }, { model: 'Admin', expression: '3' }] });
+    fetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => JSON.stringify({ x: [0], y: { Admin: [3], Shopper: [1] }, errors: { Visitor: 'Unexpected end' } }) });
+    await useEditorStore.getState().fetchChartData();
+    expect(useEditorStore.getState().chartData.models).toEqual([{ name: 'Shopper', ys: [1] }, { name: 'Visitor', ys: [] }, { name: 'Admin', ys: [3] }]);
+});
