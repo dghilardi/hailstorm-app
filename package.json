@@ -38,6 +38,11 @@
       "react-app/jest"
     ]
   },
+  "jest": {
+    "transformIgnorePatterns": [
+      "[/\\\\]node_modules[/\\\\](?!monaco-editor[/\\\\])"
+    ]
+  },
   "browserslist": {
     "production": [
       ">0.2%",

@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Color the scripts as Rune in the editor. They were colored as Rust: template strings looked like mistakes, and `is`, `not` and `select` like plain names.
+
 ## [0.5.0] 2026-12-26
 
 ### Added
