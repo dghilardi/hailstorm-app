@@ -37,12 +37,7 @@ fn main() {
     let handler = AgentBuilder::default()
         .agent_id(LOCAL_AGENT_ID)
         .upstream([(String::from("embedded"), ())].into_iter().collect())
-        .rune_context_builder(|_sim| {
-            let mut ctx = rune::Context::with_default_modules().expect("Error loading default rune modules");
-            ctx.install(extension::storage::module(StorageModuleArgs::default().with_initializer(EmptyInitializer)).expect("Error initializing storage extension module")).expect("Error loading storage extension module");
-            ctx.install(extension::env::module(EnvModuleConf::default().with_prefix("hsa")).expect("Error initializing env extension module")).expect("Error loading env extension module");
-            ctx
-        })
+        .rune_context_builder(|_sim| script_context())
         .simulation_params(SimulationParams::default().max_running(1000).max_rate(100))
         .spawn::<EmbeddedUpstream>(exit_rcv);
 
@@ -74,6 +69,16 @@ fn main() {
     exit_snd.send(()).expect("Error sending exit signal");
     handler.handle.join().expect("Error joining agent thread");
 
+}
+
+/// Everything a script can use when it runs on the embedded agent.
+fn script_context() -> rune::Context {
+    let mut ctx = rune::Context::with_default_modules().expect("Error loading default rune modules");
+    ctx.install(extension::storage::module(StorageModuleArgs::default().with_initializer(EmptyInitializer)).expect("Error initializing storage extension module")).expect("Error loading storage extension module");
+    ctx.install(extension::env::module(EnvModuleConf::default().with_prefix("hsa")).expect("Error initializing env extension module")).expect("Error loading env extension module");
+    ctx.install(rune_modules::http::module(true).expect("Error initializing http module")).expect("Error loading http module");
+    ctx.install(rune_modules::json::module(true).expect("Error initializing json module")).expect("Error loading json module");
+    ctx
 }
 
 fn handle_args(app: &App<Wry>) {
@@ -175,6 +180,32 @@ fn build_window_menu(handle: &AppHandle) -> tauri::Result<Menu<Wry>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use actix::Actor;
+    use hailstorm::agent::metrics::manager::actor::MetricsManagerActor;
+    use hailstorm::simulation::bot::registry::BotRegistry;
+
+    #[actix::test]
+    async fn scripts_can_call_http_services_and_read_json() {
+        let mut registry = BotRegistry::new(script_context(), MetricsManagerActor::start_default()).unwrap();
+        registry.load_script(r#"
+            use hailstorm::bot::ActionTrigger;
+
+            struct Shopper;
+
+            impl Shopper {
+                pub fn new(bot) { Self }
+
+                pub fn register_bot(bot) {
+                    bot.register_action(ActionTrigger::alive(1.0), Self::browse);
+                }
+
+                pub async fn browse(self) {
+                    let response = http::get("http://localhost:7878/products").await?;
+                    json::from_string(response.text().await?)?;
+                }
+            }
+        "#).unwrap();
+    }
 
     #[test]
     fn only_the_app_webview_may_call_the_embedded_backend() {

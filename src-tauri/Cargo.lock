@@ -177,6 +177,7 @@ dependencies = [
  "log",
  "meval",
  "rune",
+ "rune-modules",
  "serde",
  "serde_json",
  "tauri",
