@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] 2026-12-26
+
 ### Added
 - Open `.hsp` files with a double click on Windows and macOS, and from the RPM package, and show them with their own icon.
 - Open a project by its path alone: `hailstorm-app test.hsp`.
