@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Name the Linux file type `application/hailstorm-hsp`. It was missing a letter.
 
 ### Fixed
+- Build the Arch package again: it took the code from a repository that stopped in 2022.
 - Name the author, describe the app and link the website in the installers.
 - Start from the Linux applications menu without an error message.
 - Show one editor, with the right script, when a project opens while the app is starting.

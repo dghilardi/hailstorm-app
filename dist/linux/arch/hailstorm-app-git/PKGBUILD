@@ -5,12 +5,14 @@ pkgver=0
 pkgrel=1
 pkgdesc="Manage and launch hailstorm projects"
 url="https://github.com/dghilardi/hailstorm"
-_git="https://gitlab.com/dghilardi/${_pkgname}.git"
+_git="https://github.com/dghilardi/${_pkgname}.git"
 arch=(x86_64)
-makedepends=('cargo' 'yarn' 'webkit2gtk' 'curl' 'wget' 'openssl' 'gtk3' 'librsvg' 'libvips')
-depends=()
+makedepends=('cargo' 'git' 'yarn' 'protobuf' 'curl' 'wget' 'openssl' 'librsvg' 'libvips')
+depends=('webkit2gtk-4.1' 'gtk3')
 provides=('hailstorm-app')
 conflicts=('hailstorm-app-bin')
+# The ring crate does not link when its C code is built with LTO.
+options=('!lto')
 source=("${_pkgname}::git+${_git}")
 sha256sums=('SKIP')
 install=.INSTALL
@@ -32,7 +34,7 @@ prepare() {
 
 build() {
 	cd "${_pkgname}"
-	yarn tauri build -b none
+	yarn tauri build --no-bundle
 }
 
 check() {
