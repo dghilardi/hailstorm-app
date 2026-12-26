@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
   "build": {
     "beforeBuildCommand": "yarn build",
-    "beforeDevCommand": "yarn start",
+    "beforeDevCommand": "cargo build --no-default-features --bin hailstorm --manifest-path src-tauri/Cargo.toml && yarn start",
     "frontendDist": "../build",
     "devUrl": "http://localhost:3000"
   },

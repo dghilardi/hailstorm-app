@@ -15,7 +15,7 @@ level above the page (`../hailstorm/`): with the default `/api` base path the UI
 at `/api/ui/` and the APIs at `/api/hailstorm/`. Relative URLs keep working behind a
 reverse proxy that adds a path prefix, such as `/tools/hailstorm/api/ui/`. Tauri continues to read
 `hailstorm-app/config.yml` from the user configuration directory and defaults to
-`baseUrl: self`, the backend embedded in the app. Existing `hostname` and `port`
+`baseUrl: self`, the backend that the app starts. Existing `hostname` and `port`
 entries remain supported; a backend may also specify `baseUrl`, including an HTTPS
 URL and an optional proxy prefix. For a hailstorm service controller include its
 REST base path, for example `baseUrl: http://controller:8200/api`.
@@ -36,7 +36,9 @@ Load/Start and reload behavior; live status and Stop are unavailable.
 The chart view shows the parse error of each invalid curve expression when the
 backend reports it; older backends silently omit those curves.
 
-The desktop embedded backend listens on `127.0.0.1`, on the first free port from 18515
+The desktop embedded backend is the `hailstorm` program of the
+[library](https://github.com/dghilardi/hailstorm). It is installed next to the app, which
+starts it, and it ends with the app. It listens on `127.0.0.1`, on the first free port from 18515
 (the letters HS in ASCII), so that every open app has its own. It only accepts requests
 without an `Origin` or from the app webview (`tauri://localhost`, `http://tauri.localhost`,
 `https://tauri.localhost`, plus `http://localhost:3000` in debug builds), so other
@@ -97,8 +99,8 @@ targets. Browser API calls use the same origin even when the UI is under `/ui/`.
 The UI controls the controller's shared active simulation; separate controller
 deployments are needed for independent simultaneous runs.
 
-The desktop app runs on Tauri 2 and embeds the Hailstorm 0.5 controller and agent
-with Rune 0.14, as pinned in `src-tauri/Cargo.toml`. Rust 1.88 or newer is required.
+The desktop app runs on Tauri 2. The `hailstorm` program is built together with it, from
+the version of the library in `src-tauri/Cargo.toml`. Rust 1.88 or newer is required.
 
 ## License
 

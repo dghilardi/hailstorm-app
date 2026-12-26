@@ -20,8 +20,12 @@ export interface ActionOutcomeType {
 
 export function backendUrl(backend: HailstormBackendType): string {
     if (!('baseUrl' in backend)) return `${backend.protocol || 'http'}://${backend.hostname}:${backend.port}`;
-    // The engine inside this app, which says on which port it is.
-    if (backend.baseUrl === 'self') return `http://localhost:${(window as any).hailstormEnginePort}`;
+    // The engine that this app started, which says on which port it is.
+    if (backend.baseUrl === 'self') {
+        const port = (window as any).hailstormEnginePort;
+        if (!port) throw new ApiError('The hailstorm program that comes with this app did not start. Check that your antivirus does not block it, or install the app again.');
+        return `http://localhost:${port}`;
+    }
     return backend.baseUrl.replace(/\/+$/, '');
 }
 

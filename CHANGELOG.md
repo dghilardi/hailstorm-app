@@ -6,7 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Say in the page when the engine of the app did not start, instead of failing without a reason.
+
 ### Changed
+- Run the tests in a program of their own, `hailstorm`, installed next to the app. It ends with the app, and if it crashes the window stays open.
+- Update the engine to the latest Hailstorm. It was still at 0.5.
 - Use the colors and the fonts of the website, also for the scripts. Line numbers and the load curve are easier to read, and color-blind people can tell the curves apart.
 
 ### Fixed
