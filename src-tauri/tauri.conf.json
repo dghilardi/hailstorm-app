@@ -24,7 +24,7 @@
       "digestAlgorithm": "sha256",
       "timestampUrl": ""
     },
-    "longDescription": "",
+    "longDescription": "Scripts describe what each bot does and formulas shape the load. Tests are saved as .hsp files.",
     "macOS": {
       "entitlements": null,
       "exceptionDomain": "",
@@ -33,7 +33,6 @@
       "signingIdentity": null
     },
     "resources": [],
-    "shortDescription": "",
     "linux": {
       "deb": {
         "depends": [],
