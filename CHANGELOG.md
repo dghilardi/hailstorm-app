@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] 2026-12-26
+
 ### Changed
 - New icons for the app, the web frontend and `.hsp` files, including a 16 pixel version for file managers.
 
