@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- New icons for the app, the web frontend and `.hsp` files, including a 16 pixel version for file managers.
+
 ### Fixed
 - Let scripts running on the embedded agent call HTTP services and read JSON.
 

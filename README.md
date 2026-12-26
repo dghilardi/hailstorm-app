@@ -1,7 +1,9 @@
 # Hailstorm App
 [![Test Status](https://github.com/dghilardi/hailstorm-app/actions/workflows/test.yml/badge.svg)](https://github.com/dghilardi/hailstorm-app/actions/workflows/test.yml)
 
-Project and launch hailstorm simulations
+Write [Hailstorm](https://github.com/dghilardi/hailstorm) load tests, start them and stop them from one window.
+
+**[Download](https://github.com/dghilardi/hailstorm-app/releases/latest) | [How to use it](https://hailstorm-rs.github.io/docs/desktop-app/)**
 
 ![App Screens](img/app-screens.png)
 
