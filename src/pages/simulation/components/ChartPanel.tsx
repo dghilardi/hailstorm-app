@@ -1,27 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
-import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { useEditorStore } from 'store/editor';
-import { GRUVBOX } from 'theme/gruvbox';
+import { STORM } from 'theme/storm';
 import { debounce } from "ts-debounce";
 
-const CHART_COLORS = [
-    GRUVBOX.RED_1,
-    GRUVBOX.GREEN_2,
-    GRUVBOX.YELLOW_3,
-    GRUVBOX.BLUE_4,
-    GRUVBOX.PURPLE_5,
-    GRUVBOX.AQUA_6,
-    GRUVBOX.RED_9,
-    GRUVBOX.GREEN_10,
-    GRUVBOX.YELLOW_11,
-    GRUVBOX.BLUE_12,
-    GRUVBOX.PURPLE_13,
-    GRUVBOX.AQUA_14,
-    GRUVBOX.ORANGE,
-    GRUVBOX.ORANGE_BRIGHT,
-];
+// Any two of these can be told apart, also by color-blind people. After the fourth curve the lines are dashed.
+const CHART_COLORS = [STORM.ORANGE, STORM.ICE, STORM.PINK, STORM.LIME];
+const CHART_DASHES = [undefined, '8 5', '2 4'];
 
 export function ChartPanel() {
     const expressions = useEditorStore(store => store.expressions);
@@ -49,15 +36,17 @@ export function ChartPanel() {
             <Alert key={`chart-error-${model}`} severity="warning" sx={{ mx: 2, mb: 1 }}>{model || 'Unnamed model'}: {error}</Alert>)}
         <Box sx={{ flex: 1, minHeight: 0 }}>
             <ResponsiveContainer width="100%" height="99%">
-                <LineChart data={data} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
+                <AreaChart data={data} margin={{ top: 5, right: 38, bottom: 5, left: 0 }}>
+                    <CartesianGrid stroke={STORM.MID} vertical={false} />
                     {modelNames.map((name, idx) =>
-                        <Line key={`chart-line-${idx}`} dot={false} isAnimationActive={false} type="monotone" dataKey={name} stroke={CHART_COLORS[idx]} />
+                        <Area key={`chart-line-${idx}`} isAnimationActive={false} type="monotone" dataKey={name}
+                            stroke={CHART_COLORS[idx % CHART_COLORS.length]} strokeDasharray={CHART_DASHES[Math.floor(idx / CHART_COLORS.length)]} strokeWidth={3}
+                            fill={STORM.CLOUD} fillOpacity={modelNames.length > 1 ? 0 : 1} />
                     )}
-                    <CartesianGrid stroke={GRUVBOX.GRAY_7} strokeDasharray="5 5" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip contentStyle={{ backgroundColor: GRUVBOX.BG0_H }} />
-                </LineChart>
+                    <XAxis dataKey="name" stroke={STORM.AXIS} tick={{ fill: STORM.SAGE }} />
+                    <YAxis stroke={STORM.AXIS} tick={{ fill: STORM.SAGE }} />
+                    <Tooltip contentStyle={{ backgroundColor: STORM.DEEP, border: 0, borderRadius: 8 }} wrapperStyle={{ outline: 0 }} />
+                </AreaChart>
             </ResponsiveContainer>
         </Box>
     </Box>;

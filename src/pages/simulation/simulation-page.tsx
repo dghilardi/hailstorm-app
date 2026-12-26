@@ -93,7 +93,7 @@ export default function App() {
         </ToggleButtonGroup>
         <BackendSelect />
         <Box sx={{ flex: 1 }} />
-        <Button variant="contained" endIcon={<PublishIcon />} onClick={handleSimulationLoad} disabled={!canLoad}>
+        <Button variant="outlined" endIcon={<PublishIcon />} onClick={handleSimulationLoad} disabled={!canLoad}>
           {operation === 'load' ? 'Loading…' : 'Load'}
         </Button>
         <Button variant="contained" endIcon={<SendIcon />} onClick={handleSimulationStart} disabled={!canStart}>

@@ -4,8 +4,8 @@ import { editor, languages } from "monaco-editor";
 import { useEffect } from "react";
 import { useEditorStore } from "store/editor";
 
-import gruvbox_dark from 'theme/monaco-gruvbox-dark';
-import gruvbox_light from 'theme/monaco-gruvbox-light';
+import storm from 'theme/monaco-storm';
+import { CODE_FONT } from 'theme/storm';
 
 loader.config({ paths: { vs: `${process.env.PUBLIC_URL || '.'}/monaco/vs` } });
 
@@ -118,9 +118,10 @@ export const runeLanguage: languages.IMonarchLanguage = {
 };
 
 function configureMonaco(monaco: Monaco) {
-	monaco.editor.defineTheme('gruvbox-dark', gruvbox_dark);
-	monaco.editor.defineTheme('gruvbox-light', gruvbox_light);
-	monaco.editor.setTheme('gruvbox-dark');
+	monaco.editor.defineTheme('storm', storm);
+	monaco.editor.setTheme('storm');
+	// The editor measures the letters once, maybe before their font is there, and draws the indent guides by those measures.
+	document.fonts.load(`500 14px ${CODE_FONT}`).then(() => monaco.editor.remeasureFonts());
 
 	monaco.languages.register({
 		id: 'rune'
@@ -131,7 +132,9 @@ function configureMonaco(monaco: Monaco) {
 
 const opts: editor.IStandaloneEditorConstructionOptions = {
 	automaticLayout: true,
-	theme: 'gruvbox-dark',
+	theme: 'storm',
+	fontFamily: CODE_FONT,
+	fontWeight: '500',
 	minimap: {
 		enabled: false,
 	}
@@ -152,7 +155,7 @@ export default function RuneEditor() {
 			height="99%" // check out https://github.com/react-monaco-editor/react-monaco-editor/issues/53
 			language="rune"
 			options={opts}
-			theme="gruvbox-dark"
+			theme="storm"
 			value={script}
 			// The script can change while the editor is being created, and the component ignores it.
 			onMount={(created) => created.setValue(useEditorStore.getState().script)}

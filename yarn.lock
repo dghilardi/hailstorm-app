@@ -1292,10 +1292,15 @@
     minimatch "^3.1.2"
     strip-json-comments "^3.1.1"
 
-"@fontsource/roboto@^4.5.7":
-  version "4.5.8"
-  resolved "https://registry.yarnpkg.com/@fontsource/roboto/-/roboto-4.5.8.tgz#56347764786079838faf43f0eeda22dd7328437f"
-  integrity sha512-CnD7zLItIzt86q4Sj3kZUiLcBk1dSk81qcqgMGaZe7SQ1P8hFNxhMl5AZthK1zrDM5m74VVhaOpuMGIL4gagaA==
+"@fontsource-variable/red-hat-mono@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/red-hat-mono/-/red-hat-mono-6.0.0.tgz#b6abdd52dd6367d7aca971e535c9f17ca945c312"
+  integrity sha512-so5CRRnlUUfL3O5cnCDrE7Z1+wQ0j8tYoXbwCKBV49k7gP0bKmD5Dp5Dk1vWs2OYy5goFR87dTTWDN99og8fZQ==
+
+"@fontsource-variable/red-hat-text@^6.0.0":
+  version "6.0.0"
+  resolved "https://registry.yarnpkg.com/@fontsource-variable/red-hat-text/-/red-hat-text-6.0.0.tgz#4d884a78245b539eaf3056864d54780ae13d77c9"
+  integrity sha512-lApmXzijI55m6rD+oix22ikyaFFFInsc3JF00NZIaHpb1riLNQn/iCIB6U3jCTQZUzxpc+MoNx++5aItfm/HPw==
 
 "@humanwhocodes/config-array@^0.10.4":
   version "0.10.4"

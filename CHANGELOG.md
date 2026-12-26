@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Use the colors and the fonts of the website, also for the scripts. Line numbers and the load curve are easier to read, and color-blind people can tell the curves apart.
+
 ### Fixed
 - Color the scripts as Rune in the editor. They were colored as Rust: template strings looked like mistakes, and `is`, `not` and `select` like plain names.
 

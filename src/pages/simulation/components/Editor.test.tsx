@@ -38,10 +38,11 @@ test('a project opened while the editor is being created ends up in the only edi
         Uri: { parse: (path: string) => path },
         editor: {
             create, createModel: (value: string) => ({ text: value }), getModel: () => null,
-            defineTheme: jest.fn(), setTheme: jest.fn(), onDidChangeMarkers: jest.fn(),
+            defineTheme: jest.fn(), setTheme: jest.fn(), onDidChangeMarkers: jest.fn(), remeasureFonts: jest.fn(),
         },
         languages: { register: jest.fn(), setLanguageConfiguration: jest.fn(), setMonarchTokensProvider: jest.fn() },
     };
+    Object.defineProperty(document, 'fonts', { value: { load: async () => [] } });
     jest.spyOn(loader, 'init').mockImplementation(() => Object.assign(Promise.resolve(monaco), { cancel: jest.fn() }) as any);
     render(<Editor />);
     await waitFor(() => expect(text).toBe('from the file'));
