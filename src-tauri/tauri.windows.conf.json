@@ -1,0 +1,17 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "bundle": {
+    "resources": {
+      "icons/hsp/icon.ico": "hsp.ico"
+    },
+    "windows": {
+      "nsis": {
+        "installerHooks": "../dist/windows/hsp-icon.nsh"
+      },
+      "wix": {
+        "fragmentPaths": ["../dist/windows/hsp-icon.wxs"],
+        "componentRefs": ["HspIcon"]
+      }
+    }
+  }
+}

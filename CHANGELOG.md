@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Open `.hsp` files with a double click on Windows and macOS, and from the RPM package, and show them with their own icon.
 - Open a project by its path alone: `hailstorm-app test.hsp`.
+
+### Changed
+- Name the Linux file type `application/hailstorm-hsp`. It was missing a letter.
 
 ### Fixed
 - Name the author, describe the app and link the website in the installers.
